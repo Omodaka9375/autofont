@@ -1,0 +1,532 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#fafafa">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23111827'/%3E%3Ctext x='16' y='23' font-family='ui-monospace,Consolas,monospace' font-size='19' font-weight='700' text-anchor='middle' fill='%23ffffff'%3EA%3C/text%3E%3C/svg%3E">
+<title>AutoFont - English Autocomplete Color Font</title>
+<meta name="description" content="An English ghost-autocomplete color font built with pure OpenType GSUB, GPOS, and COLRv0. Drop it on a native textarea with CSS and get live inline ghost completions with zero JavaScript rendering and zero caret drift.">
+<link rel="canonical" href="https://omodaka9375.github.io/autofont/">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AutoFont">
+<meta property="og:title" content="AutoFont - English Autocomplete OpenType Color Font">
+<meta property="og:description" content="Ghost word completions rendered by the font itself with OpenType GSUB, GPOS, and COLRv0. 6,135 clean prefixes, caret-safe zero-width ghosts, zero JavaScript rendering.">
+<meta property="og:url" content="https://omodaka9375.github.io/autofont/">
+<meta property="og:image" content="https://raw.githubusercontent.com/Omodaka9375/autofont/main/og-image.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="AutoFont demo page preview showing the ghost autocomplete completing &quot;My favorite fon&quot; into &quot;My favorite font&quot;">
+
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="AutoFont - English Autocomplete OpenType Color Font">
+<meta name="twitter:description" content="Ghost word completions rendered by the font itself with OpenType GSUB, GPOS, and COLRv0. Zero JavaScript rendering.">
+<meta name="twitter:image" content="https://raw.githubusercontent.com/Omodaka9375/autofont/main/og-image.png">
+<style>
+  @font-face {
+    font-family: "AutoFont";
+    font-style: normal;
+    font-weight: 400;
+    src: url("dist/AutoFont-Regular.woff2") format("woff2"),
+         url("dist/AutoFont-Regular.ttf") format("truetype");
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "AutoFont";
+    font-style: normal;
+    font-weight: 700;
+    src: url("dist/AutoFont-Bold.woff2") format("woff2"),
+         url("dist/AutoFont-Bold.ttf") format("truetype");
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "AutoFont";
+    font-style: italic;
+    font-weight: 400;
+    src: url("dist/AutoFont-Italic.woff2") format("woff2"),
+         url("dist/AutoFont-Italic.ttf") format("truetype");
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "AutoFont";
+    font-style: italic;
+    font-weight: 700;
+    src: url("dist/AutoFont-BoldItalic.woff2") format("woff2"),
+         url("dist/AutoFont-BoldItalic.ttf") format("truetype");
+    font-display: swap;
+  }
+
+  @font-palette-values --pal-light   { font-family: "AutoFont"; base-palette: 0; }
+  @font-palette-values --pal-dark    { font-family: "AutoFont"; base-palette: 1; }
+  @font-palette-values --pal-ocean   { font-family: "AutoFont"; base-palette: 2; }
+  @font-palette-values --pal-emerald { font-family: "AutoFont"; base-palette: 3; }
+  @font-palette-values --pal-amber   { font-family: "AutoFont"; base-palette: 4; }
+  @font-palette-values --pal-rose    { font-family: "AutoFont"; base-palette: 5; }
+
+  :root {
+    --bg: #fafafa;
+    --card: #ffffff;
+    --border: #e5e7eb;
+    --text: #111827;
+    --muted: #6b7280;
+    --btn-bg: #ffffff;
+    --btn-active: #111827;
+    --btn-active-text: #ffffff;
+    --code-bg: #f3f4f6;
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    line-height: 1.55;
+    transition: background .15s, color .15s;
+  }
+  main { max-width: 820px; margin: 0 auto; padding: 2.5rem 1.25rem 4rem; }
+  header { margin-bottom: 1.75rem; }
+  h1 { font-size: 2rem; letter-spacing: -0.02em; margin: 0 0 .4rem; }
+  .lead { color: var(--muted); margin: 0 0 1.25rem;  }
+  .downloads { display: flex; gap: .6rem; flex-wrap: wrap; }
+  .downloads a {
+    display: inline-block; padding: .45rem .9rem; border-radius: 7px;
+    border: 1px solid var(--border); background: var(--card); color: var(--text);
+    text-decoration: none; font-size: .875rem; font-weight: 500;
+  }
+  .downloads a:hover { border-color: var(--muted); }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 1.5rem;
+  }
+  .toolbar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: .5rem; padding: .65rem .9rem; border-bottom: 1px solid var(--border);
+    font-size: .8rem; color: var(--muted);
+  }
+  .group { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; }
+  .group-label { margin-right: .25rem; font-weight: 600; color: var(--muted); }
+  button {
+    font: inherit; font-size: .8rem; padding: .3rem .65rem; border-radius: 6px;
+    border: 1px solid var(--border); background: var(--btn-bg); color: var(--text);
+    cursor: pointer; touch-action: manipulation;
+  }
+  button:hover { border-color: var(--muted); }
+  button.active {
+    background: var(--btn-active); color: var(--btn-active-text); border-color: var(--btn-active);
+  }
+
+  .editor-wrap { position: relative; }
+  textarea#editor {
+    display: block; width: 100%; min-height: 220px; padding: 1.15rem 9rem 1.15rem 1.25rem;
+    border: 0; outline: 0; resize: vertical; background: #ffffff; color: var(--text);
+    font-family: "AutoFont", monospace;
+    font-size: 1.2rem; line-height: 1.65;
+    font-kerning: none;
+    font-feature-settings: "calt" 1;
+    font-palette: --pal-light;
+    tab-size: 2;
+  }
+  .palette-chip {
+    position: absolute; top: 12px; right: 12px; z-index: 1;
+    display: inline-flex; align-items: center; gap: .45rem;
+    padding: .36rem .7rem; border-radius: 999px;
+    font: inherit; font-size: .76rem; font-weight: 600;
+    border: 1px solid #e5e7eb; background: #f3f4f6; color: #111827;
+    cursor: pointer; user-select: none;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, .06);
+  }
+  .palette-chip:hover { border-color: var(--muted); }
+  .palette-dot {
+    width: .6rem; height: .6rem; border-radius: 50%;
+    background: #7B8494; display: inline-block; flex: none;
+  }
+  .status {
+    display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem;
+    padding: .55rem .9rem; border-top: 1px solid var(--border);
+    font-size: .78rem; color: var(--muted); background: var(--code-bg);
+  }
+  .status code { font-family: ui-monospace, Consolas, monospace; color: var(--text); }
+  kbd {
+    font-family: ui-monospace, Consolas, monospace; font-size: .75rem;
+    padding: .1rem .35rem; border-radius: 4px;
+    border: 1px solid var(--border); background: var(--card); color: var(--text);
+  }
+
+  section h2 { font-size: 1.1rem; margin: 1.75rem 0 .5rem; }
+  pre.snippet {
+    background: var(--code-bg); border: 1px solid var(--border); border-radius: 10px;
+    padding: .9rem 1.1rem; overflow-x: auto; font-size: .85rem;
+    font-family: ui-monospace, Consolas, monospace; margin: .5rem 0 0;
+  }
+  .grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: .75rem; margin-top: .75rem;
+  }
+  .fact {
+    background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+    padding: .85rem 1rem; font-size: .875rem;
+  }
+  .fact strong { display: block; margin-bottom: .25rem; }
+  .fact span { color: var(--muted); }
+
+  footer.contact {
+    margin-top: 2.5rem; padding-top: 1.25rem; border-top: 1px solid var(--border);
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: .75rem; font-size: .85rem; color: var(--muted);
+  }
+  footer.contact a {
+    color: var(--text); text-decoration: none; border-bottom: 1px solid var(--border);
+  }
+  footer.contact a:hover { border-color: var(--muted); }
+  footer.contact .links {
+    display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
+    gap: 1rem; width: 100%;
+  }
+  footer.contact .links a:nth-child(1) { justify-self: start; }
+  footer.contact .links a:nth-child(2) { justify-self: center; }
+  footer.contact .links a:nth-child(3) { justify-self: end; }
+
+  /* Mobile layout */
+  @media (max-width: 640px) {
+    main { padding: 1.25rem 1rem 2.5rem; }
+    header { margin-bottom: 1.25rem; }
+    h1 { font-size: 1.75rem; }
+    .lead { font-size: .95rem; margin-bottom: 1rem; }
+    .downloads { gap: .45rem; }
+    .downloads a { padding: .5rem .75rem; font-size: .8rem; }
+    .toolbar { padding: .5rem .7rem; gap: .4rem; }
+    .group { gap: .3rem; }
+    .group-label { font-size: .72rem; }
+    button { font-size: .76rem; padding: .38rem .58rem; }
+    textarea#editor {
+      font-size: 1rem; line-height: 1.6;
+      padding: .9rem 5.8rem .9rem 1rem; min-height: 170px;
+    }
+    .palette-chip { top: 8px; right: 8px; padding: .3rem .55rem; font-size: .7rem; }
+    .status { flex-direction: column; align-items: flex-start; gap: .3rem; padding: .5rem .7rem; font-size: .72rem; }
+    .status > div { max-width: 100%; overflow-wrap: anywhere; }
+    section h2 { font-size: 1.05rem; }
+    pre.snippet { font-size: .76rem; padding: .75rem .85rem; -webkit-overflow-scrolling: touch; }
+    .grid { grid-template-columns: 1fr; }
+    footer.contact { margin-top: 1.75rem; font-size: .78rem; }
+    footer.contact .links { gap: .6rem; }
+  }
+
+  @media (max-width: 360px) {
+    main { padding: 1rem .7rem 2.25rem; }
+    .toolbar { padding: .45rem .55rem; }
+    button { font-size: .72rem; padding: .34rem .45rem; }
+    .group-label { font-size: .68rem; margin-right: .1rem; }
+    textarea#editor { font-size: .95rem; padding: .8rem 5.4rem .8rem .85rem; }
+    .palette-chip { top: 6px; right: 6px; padding: .36rem .55rem; font-size: .68rem; min-height: 28px; }
+    footer.contact .links { column-gap: .4rem; font-size: .72rem; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>AutoFont</h1>
+    <p class="lead">
+      An English ghost-autocomplete color font built with pure OpenType GSUB, GPOS, and COLRv0. <br>
+      Drop it on a native <code>&lt;textarea&gt;</code> with CSS and get live ghost completions.
+    </p>
+    <div class="downloads">
+      <a href="dist/AutoFont-Family.zip" download>Download family (ZIP, 4 styles, <span data-size="dist/AutoFont-Family.zip">2.3 MB</span>)</a>
+      <a href="dist/AutoFont-Regular.woff2" download>Regular WOFF2 (<span data-size="dist/AutoFont-Regular.woff2">232 KB</span>)</a>
+      <a href="dist/AutoFont-Regular.ttf" download>Regular TTF (<span data-size="dist/AutoFont-Regular.ttf">835 KB</span>)</a>
+      <a href="dist/prefixes.json" download>prefixes.json</a>
+    </div>
+  </header>
+
+  <div class="card">
+    <div class="toolbar">
+      <div class="group" id="mode-toggle">
+        <span class="group-label">Mode:</span>
+        <button type="button" data-mode="eol" class="active" title="Complete only at end of line (calt)">End of line</button>
+        <button type="button" data-mode="all" title="Complete every prefix on the line (ss01)">All words</button>
+        <button type="button" data-mode="inline" title="Ghost pushes text inline (calt + ss02)">Inline flow</button>
+        <button type="button" data-mode="off" title="Disable autocomplete">Off</button>
+      </div>
+      <div class="group" id="style-toggle">
+        <span class="group-label">Style:</span>
+        <button type="button" data-weight="400" data-italic="false" class="active">Regular</button>
+        <button type="button" data-weight="700" data-italic="false">Bold</button>
+        <button type="button" data-weight="400" data-italic="true">Italic</button>
+        <button type="button" data-weight="700" data-italic="true">Bold Italic</button>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <div class="group" id="samples">
+        <span class="group-label">Try:</span>
+        <button type="button" data-sample="sentence">Sentence</button>
+        <button type="button" data-sample="title">Title Case</button>
+        <button type="button" data-sample="multiline">Multi-line</button>
+        <button type="button" data-sample="clear">Clear</button>
+      </div>
+    </div>
+
+    <div class="editor-wrap">
+      <textarea id="editor" spellcheck="false" autocomplete="off">I am building a compu</textarea>
+      <button type="button" id="palette-cycle" class="palette-chip" title="Cycle ghost palette" aria-label="Cycle ghost palette">
+        <span class="palette-dot" id="palette-dot"></span>
+        <span id="palette-label">Light</span>
+      </button>
+    </div>
+
+    <div class="status">
+      <div>
+        (<span id="dict-status">loading dictionary...</span>)
+      </div>
+      <div>CSS: <code id="css-readout">font-feature-settings: "calt" 1; font-palette: --pal-light;</code></div>
+    </div>
+  </div>
+
+  <section>
+    <h2>Use with CSS (zero JS required for rendering)</h2>
+    <pre class="snippet" id="css-snippet">@font-face {
+  font-family: "AutoFont";
+  font-style: normal; font-weight: 400;
+  src: url("./dist/AutoFont-Regular.woff2") format("woff2");
+}
+@font-face {
+  font-family: "AutoFont";
+  font-style: normal; font-weight: 700;
+  src: url("./dist/AutoFont-Bold.woff2") format("woff2");
+}
+@font-face {
+  font-family: "AutoFont";
+  font-style: italic; font-weight: 400;
+  src: url("./dist/AutoFont-Italic.woff2") format("woff2");
+}
+@font-face {
+  font-family: "AutoFont";
+  font-style: italic; font-weight: 700;
+  src: url("./dist/AutoFont-BoldItalic.woff2") format("woff2");
+}
+
+textarea, pre, code {
+  font-family: "AutoFont", monospace;
+  font-kerning: none;
+  font-feature-settings: "calt" 1;
+  font-palette: light; /* or dark, or custom @font-palette-values */
+}</pre>
+  </section>
+
+  <section>
+    <h2>How it works</h2>
+    <div class="grid">
+      <div class="fact">
+        <strong>1. Word-start marker</strong>
+        <span>GSUB marks only the first letter of each word (<code>ignore sub @WORD @ALPHA'</code>), eliminating mid-word false positives like <code>xth</code>.</span>
+      </div>
+      <div class="fact">
+        <strong>2. End-of-line expansion</strong>
+        <span>Matches 6,135 prefixes (1-6 letters, lowercase + Title Case) only when nothing follows on the line, expanding via <code>MultipleSubst</code> into zero-width ghost glyphs.</span>
+      </div>
+      <div class="fact">
+        <strong>3. Caret-safe GPOS + COLRv0</strong>
+        <span>Zero advance width keeps the native caret pinned after your last typed letter; <code>dist</code> GPOS shifts ghosts right sequentially while COLRv0 + CPAL v1 paints the ghost letter and underline layers.</span>
+      </div>
+    </div>
+  </section>
+
+  <footer class="contact">
+    <div class="links">
+      <a href="https://github.com/Omodaka9375/autofont" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://github.com/Omodaka9375/autofont/blob/main/licenses/OFL-1.1.txt" target="_blank" rel="noopener">Font license (OFL)</a>
+      <a href="https://github.com/Omodaka9375/autofont/blob/main/LICENSE" target="_blank" rel="noopener">MIT</a>
+    </div>
+  </footer>
+</main>
+
+<script src="dist/prefixes.js"></script>
+<script>
+const editor = document.getElementById("editor");
+const cssReadout = document.getElementById("css-readout");
+const dictStatus = document.getElementById("dict-status");
+
+let PREFIXES = window.AUTOFONT_PREFIXES || {};
+
+function updateDictStatus(label) {
+  const n = Object.keys(PREFIXES).length;
+  dictStatus.textContent = n + " prefixes " + label;
+}
+
+async function loadPrefixes() {
+  if (Object.keys(PREFIXES).length) {
+    updateDictStatus("loaded");
+    return;
+  }
+  try {
+    const r = await fetch("dist/prefixes.json");
+    if (!r.ok) throw new Error(r.status);
+    PREFIXES = await r.json();
+    updateDictStatus("loaded");
+  } catch {
+    // Fallback subset if both prefixes.js and fetch failed
+    PREFIXES = {
+      t: "he", th: "e", c: "an", ca: "n", h: "ave", hel: "p", hell: "o",
+      w: "ith", wh: "at", whe: "n", wher: "e", p: "age", pr: "ice",
+      prog: "ram", comp: "any", compu: "ter", comput: "er",
+      devel: "opment", develo: "pment", envir: "onment", tomor: "row",
+      becau: "se", impor: "tant", diffi: "cult", exper: "ience",
+      beaut: "y", inter: "national", quest: "ions"
+    };
+    updateDictStatus("loaded (fallback)");
+  }
+}
+loadPrefixes();
+
+const SAMPLES = {
+  sentence: "We are building an envir",
+  title: "Develo\nCompu\nTomor\nImpor",
+  multiline: "th\ncompu\ndevel\nenvir\nbeaut\nexper",
+  clear: ""
+};
+
+let state = { mode: "eol", pal: "--pal-light", weight: 400, italic: false };
+
+// Each ghost palette pairs with a matching editor background/text color and
+// chip styling so the ghost stays readable (only the editor area changes).
+const PALETTE_EDITOR = {
+  "--pal-light":   { name: "Light",   bg: "#ffffff", fg: "#111827", chipBg: "#f3f4f6", chipBorder: "#e5e7eb", dot: "#7B8494" },
+  "--pal-dark":    { name: "Dark",    bg: "#0b0d12", fg: "#f3f4f6", chipBg: "#1e2532", chipBorder: "#334155", dot: "#94A0B4" },
+  "--pal-ocean":   { name: "Ocean",   bg: "#eff6ff", fg: "#0f172a", chipBg: "#dbeafe", chipBorder: "#bfdbfe", dot: "#2563EB" },
+  "--pal-emerald": { name: "Emerald", bg: "#06140f", fg: "#ecfdf5", chipBg: "#123227", chipBorder: "#1f4d3c", dot: "#34D399" },
+  "--pal-amber":   { name: "Amber",   bg: "#171105", fg: "#fef3c7", chipBg: "#33280f", chipBorder: "#4f3f19", dot: "#FBBF24" },
+  "--pal-rose":    { name: "Rose",    bg: "#fff1f2", fg: "#111827", chipBg: "#ffe4e6", chipBorder: "#fecdd3", dot: "#E11D48" },
+};
+const PALETTE_ORDER = Object.keys(PALETTE_EDITOR);
+
+const paletteBtn = document.getElementById("palette-cycle");
+const paletteDot = document.getElementById("palette-dot");
+const paletteLabel = document.getElementById("palette-label");
+
+function applyStyle() {
+  const palTheme = PALETTE_EDITOR[state.pal] || PALETTE_EDITOR["--pal-light"];
+  editor.style.fontFamily = '"AutoFont", monospace';
+  let ffs = '"calt" 1';
+  if (state.mode === "all")    ffs = '"calt" 0, "ss01" 1';
+  if (state.mode === "inline") ffs = '"calt" 1, "ss02" 1';
+  if (state.mode === "off")    ffs = '"calt" 0, "ss01" 0';
+  editor.style.fontFeatureSettings = ffs;
+  editor.style.fontPalette = state.pal;
+  editor.style.fontWeight = String(state.weight);
+  editor.style.fontStyle = state.italic ? "italic" : "normal";
+  editor.style.background = palTheme.bg;
+  editor.style.color = palTheme.fg;
+  paletteLabel.textContent = palTheme.name;
+  paletteDot.style.background = palTheme.dot;
+  paletteBtn.style.background = palTheme.chipBg;
+  paletteBtn.style.borderColor = palTheme.chipBorder;
+  paletteBtn.style.color = palTheme.fg;
+  cssReadout.textContent = `font-feature-settings: ${ffs}; font-palette: ${state.pal}; background: ${palTheme.bg}; color: ${palTheme.fg}; font-weight: ${state.weight}; font-style: ${state.italic ? "italic" : "normal"};`;
+}
+
+paletteBtn.addEventListener("click", () => {
+  const idx = PALETTE_ORDER.indexOf(state.pal);
+  state.pal = PALETTE_ORDER[(idx + 1) % PALETTE_ORDER.length];
+  applyStyle();
+  editor.focus();
+});
+
+function wireGroup(containerId, attr, onPick) {
+  const el = document.getElementById(containerId);
+  el.addEventListener("click", e => {
+    const btn = e.target.closest("button");
+    if (!btn) return;
+    el.querySelectorAll("button").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    onPick(btn.getAttribute(attr), btn);
+  });
+}
+
+wireGroup("style-toggle", "data-weight", (v, btn) => {
+  state.weight = Number(v);
+  state.italic = btn.getAttribute("data-italic") === "true";
+  applyStyle();
+  editor.focus();
+});
+wireGroup("mode-toggle", "data-mode", v => { state.mode = v; applyStyle(); editor.focus(); });
+
+document.getElementById("samples").addEventListener("click", e => {
+  const btn = e.target.closest("button");
+  if (!btn) return;
+  const key = btn.getAttribute("data-sample");
+  editor.value = SAMPLES[key] ?? "";
+  editor.focus();
+  editor.selectionStart = editor.selectionEnd = editor.value.length;
+});
+
+// Optional Tab-to-accept helper (purely for committing the ghost text into textarea.value;
+// the ghost rendering itself is 100% done by AutoFont with zero JS).
+function ghostSuggestion() {
+  if (state.mode === "off") return null;
+  const pos = editor.selectionStart;
+  if (pos !== editor.selectionEnd) return null;
+
+  const before = editor.value.slice(0, pos);
+  const after = editor.value.slice(pos);
+
+  // Mirror the font's lookahead guard: EOL mode requires end of text/line;
+  // All-words mode requires a non-word character (or end of text) after the word.
+  if (state.mode === "eol" || state.mode === "inline") {
+    if (after && !/^\r?\n/.test(after)) return null;
+  } else if (state.mode === "all") {
+    if (/^[A-Za-z0-9_]/.test(after)) return null;
+  }
+
+  const m = before.match(/(?:^|[^A-Za-z0-9_])([A-Za-z]{1,6})$/);
+  if (!m) return null;
+  const typed = m[1];
+
+  // Font matches lowercase or Title Case only (not ALL CAPS/mixed for length >= 2)
+  const isLower = typed === typed.toLowerCase();
+  const isTitle = typed[0] === typed[0].toUpperCase() && typed.slice(1) === typed.slice(1).toLowerCase();
+  if (!isLower && !isTitle) return null;
+
+  const ghost = PREFIXES[typed.toLowerCase()];
+  if (!ghost) return null;
+  return { pos, ghost };
+}
+
+editor.addEventListener("keydown", e => {
+  if (e.key !== "Tab") return;
+  // Never let Tab navigate focus away from the demo textarea.
+  e.preventDefault();
+
+  const hit = ghostSuggestion();
+  if (!hit) return;
+  editor.setRangeText(hit.ghost, hit.pos, hit.pos, "end");
+  editor.dispatchEvent(new Event("input", { bubbles: true }));
+});
+
+// Refresh download button sizes from the actual served files (falls back to static text on file://).
+async function refreshDownloadSizes() {
+  for (const el of document.querySelectorAll("[data-size]")) {
+    try {
+      const r = await fetch(el.dataset.size, { method: "HEAD" });
+      if (!r.ok) continue;
+      const len = Number(r.headers.get("content-length"));
+      if (len > 0) el.textContent = Math.round(len / 1024) + " KB";
+    } catch {
+      // file:// or HEAD blocked: keep static fallback size
+    }
+  }
+}
+refreshDownloadSizes();
+
+applyStyle();
+</script>
+</body>
+</html>

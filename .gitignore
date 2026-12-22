@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.git-commit-msg.tmp
+
+# Large raw word list (4.2 MB). It is required to rebuild the clean 6,135-prefix
+# dictionary: download it from https://raw.githubusercontent.com/dwyl/english-words/master/words_alpha.txt
+words/words_alpha.txt
+
+# Scratch renders
+dist/*.png
+dist/repro*.html
+dist/_*.html
