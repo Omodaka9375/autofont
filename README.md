@@ -1,6 +1,10 @@
 # AutoFont
 
-An English ghost-autocomplete color font built with pure OpenType (`GSUB` + `GPOS` + `COLRv0`/`CPAL v1`). 
+## What it does
+
+Type `Hello wor` in a plain textarea using AutoFont and the font paints `ld` right after it, in grey, with a single underline running under the whole completion. The letters are pixel-for-pixel identical to the typed ones, because the ghost layer reuses the original glyph outlines. The textarea value is still `Hello wor`. Press Tab and an optional 20-line helper commits the word.
+
+Nothing about the rendering needs JavaScript. Drop the font on a <textarea> with font-feature-settings: "calt" 1 and the browser does the rest through its own OpenType shaper.
 
 ## Family styles (RIBBI)
 
