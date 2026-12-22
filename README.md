@@ -106,8 +106,6 @@ fetches `prefixes.json` when the `.js` global is already present.
 
 ## License
 
-[GitHub](https://github.com/Omodaka9375/autofont)
-
 Project code is MIT licensed (see `LICENSE`). The built font binaries are
 derived from Liberation Mono and remain under the SIL Open Font License 1.1
 (`licenses/OFL-1.1.txt`); the font was renamed to `AutoFont` per OFL
