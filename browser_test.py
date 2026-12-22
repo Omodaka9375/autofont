@@ -135,6 +135,10 @@ if __name__ == "__main__":
             "url: document.querySelector('meta[property=\"og:url\"]')?.content})")
         print("og meta:", og)
         assert og["image"].startswith("https://") and og["card"] == "summary_large_image", og
+        assert og["url"] == "https://autofont.dev/", og
+        canonical = cdp.eval("document.querySelector('link[rel=canonical]')?.href")
+        print("canonical:", canonical)
+        assert canonical == "https://autofont.dev/", canonical
 
         # Exhaustive Tab-accept test in EOL mode over all prefixes (lower + Title Case)
         res = cdp.eval(r"""
