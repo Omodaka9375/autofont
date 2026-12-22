@@ -7,6 +7,8 @@ import zipfile
 import uharfbuzz
 from fontTools import ttLib
 
+from build import GHOST_SHIFT
+
 STYLES = [
     # file stem, style name (ID 2), PS name (ID 6), usWeight, italic, macStyle
     ("AutoFont-Regular", "Regular", "AutoFont-Regular", 400, False, 0b0),
@@ -55,6 +57,10 @@ for stem, style_name, ps_name, weight, italic, mac_style in STYLES:
         assert wfont["hmtx"][ch + ".gh"][0] == 0, f"{stem}: {ch}.gh must have 0 advanceWidth"
         assert wfont["hmtx"][ch][0] == adv, f"{stem}: {ch} must have full advanceWidth"
     assert wfont["hmtx"]["ul.gh"][0] == adv, f"{stem}: ul.gh layer must have full advanceWidth"
+    # Underline layer must span the whole cell edge-to-edge so consecutive ghost
+    # cells tile into ONE continuous underline (no gaps between letters).
+    ul = wfont["glyf"]["ul.gh"]
+    assert ul.xMin == 0 and ul.xMax == adv, f"{stem}: ul.gh must span 0..{adv}, got {ul.xMin}..{ul.xMax}"
 
     # Font name / license metadata checks
     name_strings = {(r.nameID, r.platformID): r.toUnicode() for r in wfont["name"].names}
@@ -108,7 +114,7 @@ for stem, style_name, ps_name, weight, italic, mac_style in STYLES:
         )
         ghost_xs = [gx for name, gx, _ in glyphs if name.endswith(".gh")]
         if ghost_xs:
-            expected_start = len(text) * adv
+            expected_start = len(text) * adv - GHOST_SHIFT
             expected_xs = [expected_start + i * adv for i in range(len(ghost_xs))]
             assert ghost_xs == expected_xs, f"{stem} {text!r}: ghost x positions {ghost_xs} != {expected_xs}"
 
@@ -119,7 +125,11 @@ for stem, style_name, ps_name, weight, italic, mac_style in STYLES:
         expected_total_x = (len(text) + len(expected_ghost)) * adv
         assert total_x == expected_total_x, f"{stem} inline {text!r}: total_x {total_x} != {expected_total_x}"
         xs = [gx for _, gx, _ in glyphs]
-        assert xs == [i * adv for i in range(len(glyphs))], f"{stem} inline {text!r}: non-monotonic xs {xs}"
+        expected_xs = [
+            i * adv - (GHOST_SHIFT if name.endswith(".gh") else 0)
+            for i, (name, _, _) in enumerate(glyphs)
+        ]
+        assert xs == expected_xs, f"{stem} inline {text!r}: xs {xs} != {expected_xs}"
 
     # 1. Default EOL mode (calt, kern=False proves dist works with font-kerning: none)
     eol_cases = [

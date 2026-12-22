@@ -30,7 +30,8 @@ Architecture (inspired by Geist Mono Highlight, using OpenType GSUB + GPOS + COL
        Ghost glyphs have advanceWidth = 0 so the native `<textarea>` caret stays
        pinned right after the last typed letter (never jumping past the ghost!).
        Chained contextual GPOS in `dist` (always on, even with `font-kerning: none`)
-       shifts ghost #1..#N to xOffset = 0, +1*adv, +2*adv, ... sequentially.
+       shifts ghost #1..#N to xOffset = -GHOST_SHIFT, adv - GHOST_SHIFT, 2*adv - GHOST_SHIFT, ...
+       (a small left nudge so the ghost visually hugs the typed word).
        Enabling `ss02` adds +adv to every ghost's advanceWidth for inline flow mode.
 
   4. COLRv0 + CPAL v1 color palettes (`font-palette: light | dark` + theme presets):
@@ -74,6 +75,10 @@ REPO_URL = "https://github.com/Omodaka9375/autofont"
 MAX_WORDS = 5000          # ranked clean English words to include
 MAX_PREFIX = 6            # prefixes of length 1..6
 MAX_COMPLETION = 14       # cap ghost tail length for clean GPOS chain
+# Font units the ghost completion is nudged left so it sits visually snug
+# against the last typed letter (closes the optical gap after narrow letters
+# like `r` without changing the caret advance).
+GHOST_SHIFT = 110
 
 # Real short 1-2 letter English words we never want to overwrite as prefixes
 VALID_SHORT_WORDS = {
@@ -205,18 +210,25 @@ def clone_glyph(src_glyph: Glyph, *, strip_hints: bool = False) -> Glyph:
 
 
 def make_underline_glyph(advance: int, upm: int) -> Glyph:
-    """Subtle underline bar sitting under a full-width ghost cell."""
-    y = -int(upm * 0.11)
-    h = max(24, int(upm * 0.035))
-    pad = max(20, int(advance * 0.08))
-    x0, x1 = pad, advance - pad
+    """Underline bar spanning a full ghost cell (no side padding).
+
+    Since every ghost glyph references the same `ul.gh` layer, consecutive
+    ghost cells tile edge-to-edge and form one continuous underline line
+    instead of separate dashes per letter.
+
+    Vertical position sits low enough below the baseline that the underline
+    does not visually lift the ghost letters (they stay optically aligned
+    with the typed text).
+    """
+    y = -int(upm * 0.16)      # underline bottom (16% of em below baseline)
+    h = max(24, int(upm * 0.035))  # bar thickness
     g = Glyph()
     g.numberOfContours = 1
     g.endPtsOfContours = [3]
     g.flags = [1, 1, 1, 1]
-    g.coordinates = GlyphCoordinates([(x0, y), (x1, y), (x1, y + h), (x0, y + h)])
+    g.coordinates = GlyphCoordinates([(0, y), (advance, y), (advance, y + h), (0, y + h)])
     g.program = TTProgram()
-    g.xMin, g.yMin, g.xMax, g.yMax = x0, y, x1, y + h
+    g.xMin, g.yMin, g.xMax, g.yMax = 0, y, advance, y + h
     return g
 
 
@@ -341,7 +353,14 @@ def generate_fea(
         lines.append(f"    pos {back} @GHOST' <{(k - 1) * adv} 0 0 0>;")
     lines.append("} ghost_chain_pos;")
     lines.append("")
+    # Small uniform left nudge so the ghost completion sits snug against the
+    # last typed letter (applied before the chain offset, values accumulate).
+    lines.append("lookup ghost_nudge {")
+    lines.append(f"    pos @GHOST' <{-GHOST_SHIFT} 0 0 0>;")
+    lines.append("} ghost_nudge;")
+    lines.append("")
     lines.append("feature dist {")
+    lines.append("    lookup ghost_nudge;")
     lines.append("    lookup ghost_chain_pos;")
     lines.append("} dist;")
     lines.append("")

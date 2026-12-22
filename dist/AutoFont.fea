@@ -28229,7 +28229,12 @@ lookup ghost_chain_pos {
     pos @GHOST @GHOST' <1229 0 0 0>;
 } ghost_chain_pos;
 
+lookup ghost_nudge {
+    pos @GHOST' <-110 0 0 0>;
+} ghost_nudge;
+
 feature dist {
+    lookup ghost_nudge;
     lookup ghost_chain_pos;
 } dist;
 
